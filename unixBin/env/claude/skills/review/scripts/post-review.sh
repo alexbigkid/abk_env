@@ -99,7 +99,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$round_pin" ] && [ -n "$commit_pin" ] || usage_error
 [[ "$round_pin" =~ ^[0-9]+$ ]] || die "$ROUND_FLAG needs the round number from review-state.sh"
-[[ "$commit_pin" =~ ^[0-9a-f]{7,40}$ ]] || die "$COMMIT_FLAG needs the commit you reviewed (7 to 40 lower-case hex digits)"
+[[ "$commit_pin" =~ ^[0-9a-f]{7,64}$ ]] || die "$COMMIT_FLAG needs the commit you reviewed (7 to 64 lower-case hex digits)"
 
 input=$(cat)
 case "$input" in

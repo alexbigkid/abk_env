@@ -93,6 +93,15 @@ run_suite() {
     check_that "nothing was merged for a moved head" [ ! -f "$STUB_DIR/merge.log" ]
 
     reset_stub
+    run_script 5 --commit "$(printf '%064d' 0 | tr 0 a)"
+    check_that "a 64-character (SHA-256) commit passes the format check" bash -c '! grep -q "needs the full sha" <<<"$1"' _ "$OUT"
+    check_that "a 64-character commit that is not the PR head still asks to test again" grep -q "test again" <<<"$OUT"
+    run_script 5 --commit "$(printf '%050d' 0 | tr 0 a)"
+    check_that "a 50-character commit is refused" grep -q "needs the full sha" <<<"$OUT"
+    run_script 5 --commit "$(printf '%065d' 0 | tr 0 a)"
+    check_that "a 65-character commit is refused" grep -q "needs the full sha" <<<"$OUT"
+
+    reset_stub
     set_pr 0 no 0 CONFLICTING
     run_script 5 --commit "$HEAD_SHA"
     check_that "refuses a conflicting PR" [ "$RC" -eq 1 ]

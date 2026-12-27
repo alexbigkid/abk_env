@@ -57,7 +57,7 @@ if [ "$(jq -r .isCrossRepository <<<"$pr_json")" != "false" ]; then say "pull re
 if [ -z "$branch" ] || ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then say "pull request #$pr has no usable branch name, refused, nothing touched"; exit 0; fi
 if [ "$branch" = "$default_branch" ]; then say "the branch of pull request #$pr is the default branch '$default_branch', refused, nothing touched"; exit 0; fi
 if [ "$base" != "$default_branch" ]; then say "pull request #$pr was merged into '$base', not the default branch '$default_branch', nothing touched"; exit 0; fi
-if ! [[ "$head_oid" =~ ^[0-9a-f]{40}$ ]] || ! [[ "$merge_oid" =~ ^[0-9a-f]{40}$ ]]; then say "pull request #$pr has no usable head or merge commit, nothing touched"; exit 0; fi
+if ! [[ "$head_oid" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || ! [[ "$merge_oid" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then say "pull request #$pr has no usable head or merge commit, nothing touched"; exit 0; fi
 
 git fetch origin "$default_branch" >/dev/null 2>&1 || die "cannot fetch '$default_branch' from origin"
 if ! git merge-base --is-ancestor "$merge_oid" "refs/remotes/origin/$default_branch" 2>/dev/null; then
