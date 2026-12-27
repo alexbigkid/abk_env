@@ -100,6 +100,10 @@ run_suite() {
     check_that "that refusal posts nothing" [ "$(requests)" = "0" ]
     post 5 --round 2 --commit "$HEAD_SHA" --dry-run
     check_that "the full commit sha is accepted as well" [ "$RC" -eq 0 ]
+    post 5 --round 2 --commit "$(printf '%064d' 0 | tr 0 a)" --dry-run
+    check_that "a 64-character (SHA-256) commit pin passes the format check" bash -c '! grep -q "needs the commit you reviewed" <<<"$1"' _ "$OUT"
+    post 5 --round 2 --commit "$(printf '%065d' 0 | tr 0 a)"
+    check_that "a 65-character commit pin is refused" grep -q "needs the commit you reviewed" <<<"$OUT"
     post 5 --round 2
     check_that "the commit pin is required" [ "$RC" -ne 0 ]
     post 5 --commit "$SHORT_SHA"

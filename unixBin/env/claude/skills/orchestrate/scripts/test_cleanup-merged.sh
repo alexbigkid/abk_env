@@ -163,6 +163,20 @@ run_suite() {
     check_that "no usable head commit: nothing touched" nothing_touched
 
     make_scenario
+    write_pr 5 MERGED "$BRANCH" "${HEAD_OID}0" "$MERGE_OID" main false
+    run_cleanup
+    check_that "a 41-character head commit: nothing touched" nothing_touched
+    check_that "a 41-character head commit: refused as unusable" grep -q "no usable head or merge commit" <<<"$OUT"
+
+    GIT_DEFAULT_HASH=sha256 make_scenario
+    check_that "SHA-256 repo: the head commit has 64 characters" [ "${#HEAD_OID}" -eq 64 ]
+    check_that "SHA-256 repo: the merge commit has 64 characters" [ "${#MERGE_OID}" -eq 64 ]
+    run_cleanup
+    check_that "SHA-256 repo: exit 0" [ "$RC" -eq 0 ]
+    check_that "SHA-256 repo: the commits are accepted" bash -c '! grep -q "no usable head or merge commit" <<<"$1"' _ "$OUT"
+    check_that "SHA-256 repo: the merged branch is deleted locally and remotely" bash -c '! git -C "$1" rev-parse --verify --quiet "refs/heads/$3" >/dev/null && ! git -C "$2" rev-parse --verify --quiet "refs/heads/$3" >/dev/null' _ "$SC/work" "$SC/origin.git" "$BRANCH"
+
+    make_scenario
     write_pr 5 MERGED "$BRANCH" "$HEAD_OID" "$MERGE_OID" develop false
     run_cleanup
     check_that "merged into another base: nothing touched" nothing_touched

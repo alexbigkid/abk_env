@@ -81,7 +81,7 @@ while [ $# -gt 0 ]; do
         *) usage_error ;;
     esac
 done
-[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || die "--commit needs the full 40-character sha of the tested commit, got '$sha'"
+[[ "$sha" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || die "--commit needs the full sha (40 characters, or 64 in a SHA-256 repo) of the tested commit, got '$sha'"
 
 resolve_repo
 state=$(load_pr_state "$issue")
